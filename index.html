@@ -45,12 +45,13 @@ dialog::backdrop { background:#101b149e; }
 blockquote { font-size:clamp(23px,5.6vw,31px); line-height:1.35; font-style:italic; margin:24px 0; text-wrap:balance; }
 #who { font-size:18px; line-height:1.4; text-wrap:balance; }
 #close { margin-top:30px; min-height:44px; padding:8px 26px; font:18px var(--text); background:var(--red); color:#fff8e8; border:0; border-radius:3px; cursor:pointer; }
+@media(max-width:600px){ h1 { font-size:min(calc(max(100dvh,600px)*.034),7.4vw); } h1 span { display:block; white-space:nowrap; } }
 @media(prefers-reduced-motion:reduce){ *{ animation:none!important; transition:none!important; } }
 </style>
 </head>
 <body>
 <main id="board">
-  <header><h1>Calendario de adviento croquetil</h1></p></header>
+  <header><h1><span>Calendario de</span> <span>adviento</span> <span>croquetil</span></h1></header>
   <div id="grid"></div>
 </main>
 <div id="toast" role="status"></div>
