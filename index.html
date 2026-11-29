@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d5dbe6">
+<title>Calendario de Adviento</title>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root { --red:#8f0d1b; --ink:#26312a; --paper:#fbf5e9; --display:"Bodoni Moda",Didot,Georgia,serif; --text:"Newsreader",Georgia,serif; }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+html,body { height:100%; }
+body { background:#d5dbe6; font-family:var(--text); color:var(--ink); overflow-x:hidden; }
+body::before { content:""; position:fixed; inset:-40px; background:url(fondo-pantalla.jpg) center/cover; filter:blur(28px); z-index:-1; }
+#board { position:relative; height:max(100dvh,600px); width:min(100vw,calc(max(100dvh,600px)*.5625)); margin:0 auto; background:url(fondo-pantalla.jpg) left top/cover; display:grid; grid-template-rows:12% 1fr; padding:0 12px 12px; box-shadow:0 0 70px #16241b55; }
+header { text-align:right; align-self:center; padding-right:6px; }
+h1,.num,#dnum { font-optical-sizing:none; font-variation-settings:"opsz" 9; }
+h1 { font:700 clamp(28px,5.2vh,56px)/1 var(--display); color:var(--red); }
+header p { font-style:italic; font-size:clamp(15px,2.1vh,22px); margin-top:4px; }
+#grid { display:grid; grid-template:repeat(7,minmax(0,1fr))/repeat(4,minmax(0,1fr)); gap:clamp(6px,1vh,11px); min-height:0; }
+.door { position:relative; border:0; padding:0; background:none; perspective:700px; cursor:pointer; font:inherit; color:inherit; -webkit-tap-highlight-color:transparent; }
+.door.big { grid-area:4/2/6/4; }
+.inside { position:absolute; inset:0; display:grid; place-items:center; background:var(--paper); box-shadow:inset 3px 4px 12px #3b1a1a80; color:var(--red); font-size:clamp(22px,4vh,40px); border-radius:2px; }
+.big .inside { font-size:clamp(44px,8vh,84px); }
+.flap { position:absolute; inset:0; display:block; background-image:url(fondo-pantalla.jpg); background-repeat:no-repeat; transform-origin:left; transition:transform .8s cubic-bezier(.3,.8,.3,1); backface-visibility:visible; border:1px dashed #ffffffb8; outline:1px solid #18221b47; border-radius:2px; box-shadow:1px 2px 5px #101a1440; }
+.num { position:absolute; left:9%; bottom:5%; font:700 clamp(22px,4.1vh,42px)/1 var(--display); color:#fff8e8; text-shadow:0 0 4px #07110b,0 1px 9px #07110b,0 0 16px #07110b; }
+.sky .num { color:var(--red); text-shadow:0 0 4px #fff,0 0 9px #fff,0 0 14px #fff; }
+.big .num { left:0; right:0; bottom:50%; transform:translateY(50%); text-align:center; font-size:clamp(52px,10vh,104px); }
+@media(hover:hover){ .door:not(.locked):not(.open):hover .flap { transform:rotateY(-24deg); } }
+.door.open .flap { transform:rotateY(-112deg); }
+.door.open { z-index:2; }
+.door.today:not(.open) .flap { border:2px solid #ffe08a; animation:glow 2s ease-in-out infinite alternate; }
+@keyframes glow { to { box-shadow:0 0 20px 5px #ffd66b; } }
+.door.shake { animation:shake .4s; }
+@keyframes shake { 25%{transform:translateX(-4px)} 50%{transform:translateX(4px)} 75%{transform:translateX(-2px)} }
+:focus-visible { outline:3px solid #ffe08a; outline-offset:2px; }
+#toast { position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px); width:max-content; max-width:88vw; text-align:center; background:var(--ink); color:var(--paper); padding:11px 20px; border-radius:4px; font-size:17px; opacity:0; pointer-events:none; transition:.3s; z-index:5; }
+#toast.on { opacity:1; transform:translate(-50%,0); }
+dialog { margin:auto; width:min(88vw,540px); max-height:88dvh; overflow:auto; border:0; border-radius:3px; padding:44px clamp(26px,7vw,54px) 34px; background:var(--paper); color:var(--ink); text-align:center; box-shadow:0 24px 80px #0c160f90; }
+dialog[open] { animation:rise .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes rise { from { opacity:0; transform:translateY(24px) scale(.96); } }
+dialog::backdrop { background:#101b149e; }
+#dnum { font:700 60px/1 var(--display); color:var(--red); }
+blockquote { font-size:clamp(23px,5.6vw,31px); line-height:1.35; font-style:italic; margin:24px 0; text-wrap:balance; }
+#who { font-size:18px; line-height:1.4; text-wrap:balance; }
+#close { margin-top:30px; min-height:44px; padding:8px 26px; font:18px var(--text); background:var(--red); color:#fff8e8; border:0; border-radius:3px; cursor:pointer; }
+@media(prefers-reduced-motion:reduce){ *{ animation:none!important; transition:none!important; } }
+</style>
+</head>
+<body>
+<main id="board">
+  <header><h1>Calendario de adviento croquetil</h1></p></header>
+  <div id="grid"></div>
+</main>
+<div id="toast" role="status"></div>
+<dialog id="dlg" aria-labelledby="dnum">
+  <p id="dnum"></p><blockquote id="quote"></blockquote><p id="who"></p>
+  <button id="close">Cerrar</button>
+</dialog>
+<script>
+// Año del calendario: cada ventanita se abre a medianoche de su día de diciembre.
+const YEAR = 2026;
+const PHRASES = [
+["«Andábamos sin buscarnos, pero sabiendo que andábamos para encontrarnos».","Julio Cortázar, Rayuela. Narrador."],
+["«Si vienes, por ejemplo, a las cuatro de la tarde, comenzaré a ser feliz desde las tres».","Antoine de Saint-Exupéry, El principito. El zorro al principito."],
+["«Yo te quiero. Es una barbaridad, claro. Pero te quiero. ¿Qué le voy a hacer?».","Mario Benedetti, Gracias por el fuego (1965)"],
+["«No hay nadie con quien prefiera pasar mi tiempo».","Louisa May Alcott, Mujercitas"],
+["«Mi generosidad es tan ilimitada como el mar, y mi amor tan profundo; cuanto más te doy, más tengo, pues ambos son infinitos».","William Shakespeare, Romeo y Julieta. Julieta a Romeo."],
+["«Cada átomo de tu cuerpo me es tan querido como el mío propio».","Charlotte Brontë, Jane Eyre. Rochester a Jane."],
+["«Necesitamos el aliento de la persona que amamos».","Laura Esquivel, Como agua para chocolate"],
+["«Si tú me recuerdas, no me importará que el resto del mundo me olvide».","Haruki Murakami, Kafka en la orilla"],
+["«Me da igual que estés presente o ausente. No te necesito. Solo te amo».","Jaime Sabines"],
+["«Cuando se ama a una persona se la ama tal como es, aunque no sea como uno quisiera que fuese».","León Tolstói, Anna Karénina"],
+["«No necesito el cielo si tú no puedes ir a él».","Stephenie Meyer, Luna nueva"],
+["«Quiero que todo lo que tenga que ver contigo sea mi problema».","Taylor Jenkins Reid, Los siete maridos de Evelyn Hugo"],
+["«Sea cual sea la materia de la que están hechas nuestras almas, la suya y la mía son iguales».","Emily Brontë, Cumbres borrascosas"],
+["«Yo existo en dos lugares, aquí y donde tú estés».","Margaret Atwood"],
+["«Demasiado tiempo sin verte y demasiado verte sin tiempo».","Carlos Sadness"],
+["«Me gustaría estar dondequiera que estés y, sobre todo, estar en tu corazón y en tus pensamientos, como tú estás en los míos».","Juliette Drouet"],
+["«Te quiero siempre, siempre y sin reservas. Cuanto más te conozco, más te quiero».","John Keats"],
+["«Te guardo para la eternidad, te guardo para la vida verdadera, te guardo para el amor eterno».","Victor Hugo"],
+["«No puedo imaginar la posibilidad de quererte menos».","Elizabeth Barrett Browning"],
+["«Tengo amor suficiente para llenar tu silencio».","Albert Camus"],
+["«Pase lo que pase, estarás para siempre en toda mi vida».","María Casares"],
+["«Quiero estar contigo, quiero estar silenciosamente contigo».","Jorge Luis Borges"],
+["«Te quiero con un amor que no morirá ante ninguna tristeza».","Robert Browning"],
+["«Cuando una persona te es querida de una manera especial, esa deuda debe permanecer como un secreto entre los dos».","Rainer Maria Rilke"],
+["«Hagamos que nuestro amor sea y siga siendo más hermoso que cualquier otro amor que haya existido».","Rockwell Kent"]
+];
+// Posición de cada día (0 = celdas ocupadas por la ventana grande del 25)
+const MAP = [[8,17,3,22],[14,1,20,11],[6,24,12,4],[19,0,0,9],[2,0,0,16],[23,10,5,21],[13,18,7,15]];
+const SKY = ["0011","0111","0011","0001","0001","0011","0011"]; // números oscuros sobre el cielo
+// true = todas las ventanitas desbloqueadas (pruebas). Poner en false antes de publicar.
+const DESBLOQUEADO = false;
+const TEST = DESBLOQUEADO || new URLSearchParams(location.search).has("prueba");
+const $ = id => document.getElementById(id), KEY = "adviento-" + YEAR;
+let opened = [];
+try { if (!TEST) opened = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+const doors = [];
+
+const add = (day, row, col) => {
+  const b = document.createElement("button");
+  b.className = "door" + (day === 25 ? " big" : "") + (day !== 25 && SKY[row][col] === "1" ? " sky" : "");
+  if (day !== 25) b.style.gridArea = `${row+1}/${col+1}`;
+  b.innerHTML = `<span class="inside">♥&#xFE0E;</span><span class="flap"><span class="num">${day}</span></span>`;
+  b.onclick = () => openDoor(b, day);
+  doors.push({ b, day });
+  $("grid").append(b);
+};
+for (let d = 1; d <= 25; d++) {
+  const r = MAP.findIndex(x => x.includes(d));
+  add(d, r, r < 0 ? -1 : MAP[r].indexOf(d));
+}
+
+const available = d => TEST || new Date() >= new Date(YEAR, 11, d);
+function refresh() {
+  const n = new Date();
+  for (const { b, day } of doors) {
+    const ok = available(day), done = ok && opened.includes(day);
+    b.classList.toggle("locked", !ok);
+    b.classList.toggle("open", done);
+    b.classList.toggle("today", n.getFullYear() === YEAR && n.getMonth() === 11 && n.getDate() === day);
+    b.setAttribute("aria-label", `Día ${day}, ${!ok ? "todavía cerrada" : done ? "abierta" : "lista para abrir"}`);
+  }
+}
+let busy = false, timer;
+function openDoor(b, day) {
+  if (busy) return;
+  if (!available(day)) {
+    b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+    $("toast").textContent = `Todavía no: esta ventanita se abre el ${day} de diciembre`;
+    $("toast").classList.add("on");
+    clearTimeout(timer); timer = setTimeout(() => $("toast").classList.remove("on"), 2600);
+    return;
+  }
+  const first = !opened.includes(day);
+  if (first) {
+    opened.push(day);
+    try { if (!TEST) localStorage.setItem(KEY, JSON.stringify(opened)); } catch {}
+    refresh();
+  }
+  busy = true;
+  setTimeout(() => {
+    busy = false;
+    $("dnum").textContent = day;
+    $("quote").textContent = PHRASES[day-1][0];
+    $("who").textContent = "— " + PHRASES[day-1][1];
+    $("dlg").showModal();
+  }, first ? 800 : 0);
+}
+$("close").onclick = () => $("dlg").close();
+$("dlg").onclick = e => {
+  if (e.target !== $("dlg")) return;
+  const r = $("dlg").getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $("dlg").close();
+};
+
+// Cada hoja muestra justo el trozo de foto que le corresponde
+function slice() {
+  const R = $("board").getBoundingClientRect();
+  const s = Math.max(R.width / 1935, R.height / 3440);
+  for (const { b } of doors) {
+    const r = b.getBoundingClientRect(), f = b.querySelector(".flap").style;
+    f.backgroundSize = `${1935*s}px ${3440*s}px`;
+    f.backgroundOrigin = "border-box";
+    f.backgroundPosition = `${R.left-r.left}px ${R.top-r.top}px`;
+  }
+}
+new ResizeObserver(slice).observe($("board"));
+slice(); refresh();
+setInterval(refresh, 30000);
+document.addEventListener("visibilitychange", refresh);
+</script>
+</body>
+</html>
