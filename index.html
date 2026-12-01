@@ -95,7 +95,7 @@ const SKY = ["0011","0111","0011","0001","0001","0011","0011"]; // números oscu
 // true = todas las ventanitas desbloqueadas (pruebas). Poner en false antes de publicar.
 const DESBLOQUEADO = false;
 const TEST = DESBLOQUEADO || new URLSearchParams(location.search).has("prueba");
-const $ = id => document.getElementById(id), KEY = "adviento-" + YEAR;
+const $ = id => document.getElementById(id), KEY = "adviento-" + YEAR + "-v2"; // subir la versión cierra todas las ventanitas
 let opened = [];
 try { if (!TEST) opened = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
 const doors = [];
